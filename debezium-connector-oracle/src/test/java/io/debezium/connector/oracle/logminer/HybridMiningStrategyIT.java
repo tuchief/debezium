@@ -529,8 +529,8 @@ public class HybridMiningStrategyIT extends AbstractAsyncEngineConnectorTest {
         streamOfflineSchemaChanges("timestamp(9)",
                 QueryValue.ofSql(toTimestamp(2018, 3, 27, 12, 34, 56, 123456789, 9)),
                 QueryValue.ofSql(toTimestamp(2018, 10, 15, 12, 34, 56, 123456789, 9)),
-                LocalDateTime.of(2018, 3, 27, 12, 34, 56).toEpochSecond(ZoneOffset.UTC) * 1_000_000_000 + 123456789,
-                LocalDateTime.of(2018, 10, 15, 12, 34, 56).toEpochSecond(ZoneOffset.UTC) * 1_000_000_000 + 123456789);
+                "2018-03-27T12:34:56.123456789",
+                "2018-10-15T12:34:56.123456789");
         streamOfflineSchemaChanges("timestamp with time zone",
                 QueryValue.ofSql(toTimestampTz(2018, 3, 27, 1, 34, 56, 7890, 6, "-11:00")),
                 QueryValue.ofSql(toTimestampTz(2018, 10, 15, 1, 34, 56, 7890, 6, "-11:00")),
@@ -633,8 +633,8 @@ public class HybridMiningStrategyIT extends AbstractAsyncEngineConnectorTest {
         streamSchemaChangeMixedWithDataChange("timestamp(9)",
                 QueryValue.ofSql(toTimestamp(2018, 3, 27, 12, 34, 56, 123456789, 9)),
                 QueryValue.ofSql(toTimestamp(2018, 10, 15, 12, 34, 56, 123456789, 9)),
-                LocalDateTime.of(2018, 3, 27, 12, 34, 56).toEpochSecond(ZoneOffset.UTC) * 1_000_000_000 + 123456789,
-                LocalDateTime.of(2018, 10, 15, 12, 34, 56).toEpochSecond(ZoneOffset.UTC) * 1_000_000_000 + 123456789);
+                "2018-03-27T12:34:56.123456789",
+                "2018-10-15T12:34:56.123456789");
         streamSchemaChangeMixedWithDataChange("timestamp with time zone",
                 QueryValue.ofSql(toTimestampTz(2018, 3, 27, 1, 34, 56, 7890, 6, "-11:00")),
                 QueryValue.ofSql(toTimestampTz(2018, 10, 15, 1, 34, 56, 7890, 6, "-11:00")),

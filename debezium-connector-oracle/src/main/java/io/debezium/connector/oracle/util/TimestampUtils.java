@@ -65,6 +65,8 @@ public final class TimestampUtils {
             "TO_TIMESTAMP\\(\\s*'(.*?)'\\s*(?:,\\s*'(.*?)'\\s*)?\\)",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern TO_DATE = Pattern.compile("TO_DATE\\('(.*)',[ ]*'(.*)'\\)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ISO_TIMESTAMP = Pattern.compile(
+            "\\d{4,}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{0,9})?");
 
     /**
      * Convert the supplied timestamp without a timezone.
@@ -111,7 +113,7 @@ public final class TimestampUtils {
         if (hasEra(timestampText)) {
             return LocalDateTime.from(TIMESTAMP_WITH_ERA_FORMATTER.parse(timestampText));
         }
-        if (timestampText.indexOf('T') > 0) {
+        if (ISO_TIMESTAMP.matcher(timestampText).matches()) {
             return LocalDateTime.from(TIMESTAMP_ISO_FORMATTER.parse(timestampText));
         }
         if (isTimestampFunction || timestampText.matches("\\d{4,}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?")) {

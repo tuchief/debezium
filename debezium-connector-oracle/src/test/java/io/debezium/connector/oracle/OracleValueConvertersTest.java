@@ -13,8 +13,10 @@ import static org.mockito.Mockito.when;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.TimeZone;
 
 import org.apache.kafka.connect.data.Field;
@@ -89,6 +91,50 @@ public class OracleValueConvertersTest {
         assertThat(OracleValueConverters.parseTimestampWithZone(
                 "0001-01-01 00:00:00.000000000 BC", ZoneOffset.UTC))
                 .isEqualTo(ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC));
+    }
+
+    @Test
+    public void shouldParseOracleTimestampWithZoneWithCompactOffset() {
+        assertThat(OracleValueConverters.parseTimestampWithZone(
+                "2018-03-27 01:34:56.007891+08:00", ZoneOffset.UTC))
+                .isEqualTo(ZonedDateTime.of(2018, 3, 27, 1, 34, 56, 7891000, ZoneOffset.ofHours(8)));
+    }
+
+    @Test
+    public void shouldParseOracleTimestampWithZoneWithNamedZone() {
+        assertThat(OracleValueConverters.parseTimestampWithZone(
+                "2018-03-27 01:34:56.007891 Asia/Shanghai", ZoneOffset.UTC))
+                .isEqualTo(ZonedDateTime.of(2018, 3, 27, 1, 34, 56, 7891000, ZoneId.of("Asia/Shanghai")));
+    }
+
+    @Test
+    public void shouldPreserveBcLeapDayWithAndWithoutOffset() {
+        assertThat(OracleValueConverters.parseTimestampWithZone(
+                "0005-02-29 00:00:00 BC", ZoneOffset.UTC))
+                .isEqualTo(ZonedDateTime.of(-4, 2, 29, 0, 0, 0, 0, ZoneOffset.UTC));
+        assertThat(OracleValueConverters.parseTimestampWithZone(
+                "0005-02-29 00:00:00 +08:00 BC", ZoneOffset.UTC))
+                .isEqualTo(ZonedDateTime.of(-4, 2, 29, 0, 0, 0, 0, ZoneOffset.ofHours(8)));
+    }
+
+    @Test
+    public void shouldRejectBcTimestampWithZeroYearOfEra() {
+        assertThatThrownBy(() -> OracleValueConverters.parseTimestampWithZone(
+                "0000-12-31 15:55:00 BC", ZoneOffset.UTC))
+                .isInstanceOf(DateTimeParseException.class);
+    }
+
+    @Test
+    public void shouldUseTimestampStringForAdaptiveMicrosecondsPrecisionMode() {
+        final OracleValueConverters converters = createConverters(TemporalPrecisionMode.ADAPTIVE_TIME_MICROSECONDS);
+        final Column column = timestampColumn(true);
+        final Schema schema = converters.schemaBuilder(column).optional().build();
+        final Field field = new Field("PREC_COL", 0, schema);
+
+        assertThat(schema.name()).isEqualTo(TimestampString.SCHEMA_NAME);
+        assertThat(converters.converter(column, field)
+                .convert(LocalDateTime.of(2018, 3, 27, 12, 34, 56, 123456789)))
+                .isEqualTo("2018-03-27T12:34:56.123456789");
     }
 
     @Test
@@ -177,9 +223,13 @@ public class OracleValueConvertersTest {
     }
 
     private static OracleValueConverters createConverters() {
+        return createConverters(TemporalPrecisionMode.ADAPTIVE);
+    }
+
+    private static OracleValueConverters createConverters(TemporalPrecisionMode temporalPrecisionMode) {
         final OracleConnectorConfig config = mock(OracleConnectorConfig.class);
         final OracleConnection connection = mock(OracleConnection.class);
-        when(config.getTemporalPrecisionMode()).thenReturn(TemporalPrecisionMode.ADAPTIVE);
+        when(config.getTemporalPrecisionMode()).thenReturn(temporalPrecisionMode);
         when(config.getUnavailableValuePlaceholder()).thenReturn(new byte[0]);
         return new OracleValueConverters(config, connection);
     }
