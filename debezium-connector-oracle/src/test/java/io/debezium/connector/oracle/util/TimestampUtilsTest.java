@@ -58,6 +58,13 @@ public class TimestampUtilsTest {
     }
 
     @Test
+    public void shouldParseTimestampStringWithNegativeProlepticYear() {
+        assertThat(TimestampUtils.convertTimestampStringNoZoneToLocalDateTime(
+                "-0004-02-29T00:00:00.000000000"))
+                .isEqualTo(LocalDateTime.of(-4, 2, 29, 0, 0, 0, 0));
+    }
+
+    @Test
     public void shouldKeepExistingTimestampFunctionWithExplicitFormat() {
         String value = "TO_TIMESTAMP('2018-03-27 12:34:56.125456789', 'YYYY-MM-DD HH24:MI:SS.FF9')";
         assertThat(TimestampUtils.toSqlCompliantFunctionCall(value)).isEqualTo(value);

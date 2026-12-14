@@ -78,7 +78,7 @@ public class OracleValueConverters extends JdbcValueConverters {
             "TO_TIMESTAMP_TZ\\(\\s*'(.*?)'\\s*(?:,\\s*'(.*?)'\\s*)?\\)",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern TIMESTAMP_WITH_ZONE = Pattern.compile(
-            "^(\\d{4,})-(\\d{2})-(\\d{2})[ T](\\d{2}):(\\d{2}):(\\d{2})(?:\\.(\\d{0,9}))?(?:\\s*(\\S+))?$");
+            "^([+-]?\\d{4,})-(\\d{2})-(\\d{2})[ T](\\d{2}):(\\d{2}):(\\d{2})(?:\\.(\\d{0,9}))?(?:\\s*(\\S+))?$");
     private static final Pattern ERA_SUFFIX = Pattern.compile("\\s+(AD|BC)$", Pattern.CASE_INSENSITIVE);
     private static final BigDecimal MICROSECONDS_PER_SECOND = new BigDecimal(1_000_000);
     private static final LocalDateTime FALLBACK_TIMESTAMP = LocalDateTime.ofEpochSecond(0, 0, ZoneOffset.UTC);
@@ -816,7 +816,11 @@ public class OracleValueConverters extends JdbcValueConverters {
         }
 
         try {
-            final int yearOfEra = Integer.parseInt(matcher.group(1));
+            final String yearText = matcher.group(1);
+            final int yearOfEra = Integer.parseInt(yearText);
+            if (hasEra && (yearText.startsWith("+") || yearText.startsWith("-"))) {
+                throw new DateTimeParseException("Oracle timestamps with an era do not support signed years", timestampText, 0);
+            }
             if (bc && yearOfEra < 1) {
                 throw new DateTimeParseException("Oracle BC timestamps require a positive year-of-era", timestampText, 0);
             }

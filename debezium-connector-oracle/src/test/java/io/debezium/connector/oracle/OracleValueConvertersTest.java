@@ -125,6 +125,23 @@ public class OracleValueConvertersTest {
     }
 
     @Test
+    public void shouldParseSignedYearWithoutEraAsProlepticYear() {
+        assertThat(OracleValueConverters.parseTimestampWithZone(
+                "-0004-02-29 00:00:00 +08:00", ZoneOffset.UTC))
+                .isEqualTo(ZonedDateTime.of(-4, 2, 29, 0, 0, 0, 0, ZoneOffset.ofHours(8)));
+    }
+
+    @Test
+    public void shouldRejectSignedYearWithEra() {
+        assertThatThrownBy(() -> OracleValueConverters.parseTimestampWithZone(
+                "-0005-02-29 00:00:00 BC", ZoneOffset.UTC))
+                .isInstanceOf(DateTimeParseException.class);
+        assertThatThrownBy(() -> OracleValueConverters.parseTimestampWithZone(
+                "-0005-02-29 00:00:00 AD", ZoneOffset.UTC))
+                .isInstanceOf(DateTimeParseException.class);
+    }
+
+    @Test
     public void shouldUseTimestampStringForAdaptiveMicrosecondsPrecisionMode() {
         final OracleValueConverters converters = createConverters(TemporalPrecisionMode.ADAPTIVE_TIME_MICROSECONDS);
         final Column column = timestampColumn(true);

@@ -66,7 +66,7 @@ public final class TimestampUtils {
             Pattern.CASE_INSENSITIVE);
     private static final Pattern TO_DATE = Pattern.compile("TO_DATE\\('(.*)',[ ]*'(.*)'\\)", Pattern.CASE_INSENSITIVE);
     private static final Pattern ISO_TIMESTAMP = Pattern.compile(
-            "\\d{4,}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{0,9})?");
+            "[+-]?\\d{4,}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{0,9})?");
 
     /**
      * Convert the supplied timestamp without a timezone.
