@@ -1759,8 +1759,9 @@ public abstract class AbstractLogMinerStreamingChangeEventSource
     private void setNlsSessionParameters() throws SQLException {
         final String NLS_SESSION_PARAMETERS = "ALTER SESSION SET "
                 + "  NLS_DATE_FORMAT = 'YYYY-MM-DD HH24:MI:SS'"
-                + "  NLS_TIMESTAMP_FORMAT = 'YYYY-MM-DD HH24:MI:SS.FF9'"
-                + "  NLS_TIMESTAMP_TZ_FORMAT = 'YYYY-MM-DD HH24:MI:SS.FF9 TZH:TZM'"
+                + "  NLS_TIMESTAMP_FORMAT = 'YYYY-MM-DD HH24:MI:SS.FF9 AD'"
+                + "  NLS_TIMESTAMP_TZ_FORMAT = 'YYYY-MM-DD HH24:MI:SS.FF9 TZH:TZM AD'"
+                + "  NLS_DATE_LANGUAGE = 'AMERICAN'"
                 + "  NLS_NUMERIC_CHARACTERS = '.,'";
         streamingConnection.executeWithoutCommitting(NLS_SESSION_PARAMETERS);
 

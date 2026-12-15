@@ -275,7 +275,7 @@ public class OracleDefaultValueIT extends AbstractAsyncEngineConnectorTest {
                 new ColumnDefinition("val_ts_prec9", "timestamp(9)",
                         "TO_DATE('2001-02-03 01:02:03', 'YYYY-MM-DD HH24:MI:SS')",
                         "TO_DATE('2005-01-31 02:03:04', 'YYYY-MM-DD HH24:MI:SS')",
-                        981162123000000000L, 1107136984000000000L,
+                        "2001-02-03T01:02:03.000000000", "2005-01-31T02:03:04.000000000",
                         AssertionType.FIELD_DEFAULT_EQUAL),
                 new ColumnDefinition("val_tstz", "timestamp with time zone",
                         "TO_TIMESTAMP_TZ('2018-03-27 01:34:56.00789 -11:00', 'yyyy-mm-dd HH24:MI:SS.FF5 TZH:TZM')",
@@ -639,7 +639,11 @@ public class OracleDefaultValueIT extends AbstractAsyncEngineConnectorTest {
 
             if (column.temporalType) {
                 assertSchemaFieldWithDefaultSysdate(record, column.name.toUpperCase() + "_SYSDATE", null);
-                if (column.expectedAddDefaultValue instanceof String) {
+                if (column.isTimestampString()) {
+                    assertSchemaFieldDefaultAndNonNullValue(
+                            record, column.name.toUpperCase() + "_SYSDATE_NONNULL", "1970-01-01T00:00:00.000000000");
+                }
+                else if (column.expectedAddDefaultValue instanceof String) {
                     final String assertionValue = column.isZonedTimestamp() ? "1970-01-01T00:00:00Z" : "0";
                     assertSchemaFieldDefaultAndNonNullValue(record, column.name.toUpperCase() + "_SYSDATE_NONNULL", assertionValue);
                 }
@@ -718,7 +722,11 @@ public class OracleDefaultValueIT extends AbstractAsyncEngineConnectorTest {
 
             if (column.temporalType) {
                 assertSchemaFieldWithDefaultSysdate(record, column.name.toUpperCase() + "_SYSDATE", null);
-                if (column.expectedAddDefaultValue instanceof String) {
+                if (column.isTimestampString()) {
+                    assertSchemaFieldDefaultAndNonNullValue(
+                            record, column.name.toUpperCase() + "_SYSDATE_NONNULL", "1970-01-01T00:00:00.000000000");
+                }
+                else if (column.expectedAddDefaultValue instanceof String) {
                     final String assertionValue = column.isZonedTimestamp() ? "1970-01-01T00:00:00Z" : "0";
                     assertSchemaFieldDefaultAndNonNullValue(record, column.name.toUpperCase() + "_SYSDATE_NONNULL", assertionValue);
                 }
@@ -804,7 +812,13 @@ public class OracleDefaultValueIT extends AbstractAsyncEngineConnectorTest {
             if (column.temporalType) {
                 assertSchemaFieldWithDefaultSysdate(record, column.name.toUpperCase() + "_SYSDATE", null);
                 assertSchemaFieldWithDefaultSysdate(record, "A" + column.name.toUpperCase() + "_SYSDATE", null);
-                if (column.expectedAddDefaultValue instanceof String) {
+                if (column.isTimestampString()) {
+                    assertSchemaFieldDefaultAndNonNullValue(
+                            record, column.name.toUpperCase() + "_SYSDATE_NONNULL", "1970-01-01T00:00:00.000000000");
+                    assertSchemaFieldDefaultAndNonNullValue(
+                            record, "A" + column.name.toUpperCase() + "_SYSDATE_NONNULL", "1970-01-01T00:00:00.000000000");
+                }
+                else if (column.expectedAddDefaultValue instanceof String) {
                     final String assertionValue = column.isZonedTimestamp() ? "1970-01-01T00:00:00Z" : "0";
                     assertSchemaFieldDefaultAndNonNullValue(record, column.name.toUpperCase() + "_SYSDATE_NONNULL", assertionValue);
                     assertSchemaFieldDefaultAndNonNullValue(record, "A" + column.name.toUpperCase() + "_SYSDATE_NONNULL", assertionValue);
@@ -926,6 +940,10 @@ public class OracleDefaultValueIT extends AbstractAsyncEngineConnectorTest {
         public boolean isZonedTimestamp() {
             return definition.equalsIgnoreCase("timestamp with time zone")
                     || definition.equalsIgnoreCase("timestamp with local time zone");
+        }
+
+        public boolean isTimestampString() {
+            return definition.matches("(?i)timestamp\\([789]\\)");
         }
     }
 }
